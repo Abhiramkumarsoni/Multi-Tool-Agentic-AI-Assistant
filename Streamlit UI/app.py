@@ -1,9 +1,9 @@
 import streamlit as st
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 # LangChain Imports (Matches your uploaded logic)
-#
 
 from langchain_community.tools import ArxivQueryRun, WikipediaQueryRun
 from langchain_community.utilities import WikipediaAPIWrapper, ArxivAPIWrapper
@@ -65,7 +65,9 @@ def get_agent_executor(groq_key):
     url_retriever_tool = create_retriever_tool(retriever, "URL_search_tool", "Search information from the given URL about IIT Kanpur student found dead in hostel")
 
     # 4 RAG Tool from PDF Upload
-    loader = PyPDFLoader("C:\\Agentic_AI_Projects\\Multi_Source_Rag_App\\Agent Quality Whitepaper.pdf")
+    base_dir = Path(__file__).resolve().parent.parent
+    pdf_path = base_dir / "data" / "Agent Quality Whitepaper.pdf"
+    loader = PyPDFLoader(str(pdf_path))
     docs = loader.load()
     documents = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200).split_documents(docs)
     vectordb1 = FAISS.from_documents(documents, HuggingFaceEmbeddings())
@@ -73,7 +75,8 @@ def get_agent_executor(groq_key):
     pdf_retriever_tool = create_retriever_tool(retriever, "pdf_retriever_tool", "Search information about agent quality whitepaper which discusses the profound challenge of quality assurance for autonomous, goal-oriented AI agents.")
 
     # 5.Text retriever tool 
-    loader1 = TextLoader(r"C:\Agentic_AI_Workshop\1-Langchain\about_me.txt")
+    text_path = base_dir / "data" / "about_me.txt"
+    loader1 = TextLoader(str(text_path))
     docs1 = loader1.load()
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     documents = text_splitter.split_documents(docs1)
@@ -88,8 +91,9 @@ def get_agent_executor(groq_key):
     llm = ChatGroq(api_key=groq_key, model="llama-3.1-8b-instant")
     
     prompt = hub.pull("hwchase17/openai-functions-agent")
+    
     agent = create_openai_tools_agent(llm, tools, prompt)
-    return AgentExecutor(agent=agent, tools=tools,verbose=True,max_iterations=2)
+    return AgentExecutor(agent=agent, tools=tools,verbose=True,max_iterations=7)
 
 # --- MAIN CHAT INTERFACE ---c
 st.title("🤖 Multi-Tool Agentic AI")
